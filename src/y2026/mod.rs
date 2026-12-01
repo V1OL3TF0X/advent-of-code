@@ -1,6 +1,6 @@
 use crate::task_fns::TaskFns;
 
-// mod day_1;
+mod day_1;
 // mod day_10;
 // mod day_11;
 // mod day_12;
@@ -15,7 +15,7 @@ use crate::task_fns::TaskFns;
 pub const MAX_DAY: usize = 1;
 pub fn get_solution_by_day(day: &usize) -> Result<&dyn TaskFns, String> {
     match day {
-        // 1 => Ok(&day_1::Solution),
+        1 => Ok(&day_1::Solution),
         // 2 => Ok(&day_2::Solution),
         // 3 => Ok(&day_3::Solution),
         // 4 => Ok(&day_4::Solution),

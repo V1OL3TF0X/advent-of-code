@@ -4,7 +4,7 @@ use std::{fmt::Display, str::FromStr};
 use aoc::{
     task_fns::{SolveMode, Task, TaskFns},
     utils::{get_input, get_sample_input},
-    y2023, y2024, y2025, y2026
+    y2023, y2024, y2025, y2026,
 };
 use chrono::{Datelike, Local};
 use clap::Parser;
