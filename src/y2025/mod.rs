@@ -28,7 +28,7 @@ pub fn get_solution_by_day(day: &usize) -> Result<&dyn TaskFns, String> {
         11 => Ok(&day_11::Solution),
         12 => Ok(&day_12::Solution),
         other => Err(format!(
-            "year 2023 has no solution implemented for day {other}"
+            "year 2025 has no solution implemented for day {other}"
         )),
     }
 }

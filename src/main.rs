@@ -4,7 +4,7 @@ use std::{fmt::Display, str::FromStr};
 use aoc::{
     task_fns::{SolveMode, Task, TaskFns},
     utils::{get_input, get_sample_input},
-    y2023, y2024, y2025,
+    y2023, y2024, y2025, y2026
 };
 use chrono::{Datelike, Local};
 use clap::Parser;
@@ -14,6 +14,7 @@ fn get_solutions_by_year(year: usize) -> (usize, fn(&usize) -> Result<&dyn TaskF
         2023 => (y2023::MAX_DAY, y2023::get_solution_by_day),
         2024 => (y2025::MAX_DAY, y2024::get_solution_by_day),
         2025 => (y2025::MAX_DAY, y2025::get_solution_by_day),
+        2026 => (y2026::MAX_DAY, y2026::get_solution_by_day),
         other => panic!("no solutions implemented for year {other}"),
     }
 }
