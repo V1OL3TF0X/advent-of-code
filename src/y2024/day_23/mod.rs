@@ -66,7 +66,7 @@ impl crate::task_fns::TaskFns for Solution {
         let mut three_interconnected = FxHashSet::default();
         let connections = get_computer_connections(file);
         connections.iter().for_each(|(from, to_list)| {
-            to_list.iter().tuple_combinations().for_each(|(a, b)| {
+            to_list.iter().array_combinations().for_each(|[a, b]| {
                 if connections.get(a).is_some_and(|a_list| a_list.contains(b)) {
                     let mut key = [from, a, b];
                     key.sort_unstable();

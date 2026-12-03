@@ -12,8 +12,8 @@ impl crate::task_fns::TaskFns for Solution {
             file.lines()
                 // SAFETY - valid input
                 .map(|l| Point::from_str(l).unwrap_unchecked())
-                .tuple_combinations()
-                .map(|(p1, p2)| (p1.0.abs_diff(p2.0) + 1) * (p1.1.abs_diff(p2.1) + 1))
+                .array_combinations()
+                .map(|[p1, p2]| (p1.0.abs_diff(p2.0) + 1) * (p1.1.abs_diff(p2.1) + 1))
                 .max()
                 // SAFETY - at least one pair of vertices
                 .unwrap_unchecked()
@@ -35,8 +35,8 @@ impl crate::task_fns::TaskFns for Solution {
             .coords()
             .collect_vec()
             .into_iter()
-            .tuple_combinations()
-            .flat_map(|(p1, p2)| {
+            .array_combinations()
+            .flat_map(|[p1, p2]| {
                 let rect = Rect::new(*p1, *p2);
 
                 if rect.coords_iter().any(|c| !valid_area.contains(&c)) {

@@ -1,8 +1,5 @@
 pub struct Solution;
-use std::{
-    cmp::Reverse,
-    collections::{BinaryHeap, HashMap},
-};
+use std::{cmp::Reverse, collections::BinaryHeap};
 
 use crate::task_fns::SolveMode;
 

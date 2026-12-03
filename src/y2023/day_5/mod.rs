@@ -1,6 +1,6 @@
-use std::ops::RangeInclusive;
-
 use crate::task_fns::{SolveMode, TaskFns};
+use itertools::Itertools;
+use std::ops::RangeInclusive;
 
 const MAPS: [&str; 7] = [
     "seed-to-soil map:",
@@ -73,7 +73,7 @@ impl TaskFns for Solution {
                     // get all mapping ranges
                     .take_while(|&l| l.starts_with(|c: char| c.is_ascii_digit()))
                     .map(to_nums)
-                    .map(|r| (r[1]..=(r[1] + r[2] - 1), r[0] as i128 - r[1] as i128))
+                    .map(|r| (r[1]..=(r[1] + r[2] - 1u64), r[0] as i128 - r[1] as i128))
                     .for_each(|(mapping_source, offset)| {
                         let mut partially_mapped = vec![];
                         prev.retain(|seed_range| {
@@ -131,7 +131,8 @@ fn to_num_ranges(num_str: &str) -> Vec<RangeInclusive<u64>> {
     num_str
         .split_whitespace()
         .map(|num| num.parse().unwrap())
-        .map_windows(|[s, e]| *s..=(s + e - 1))
+        .array_windows()
+        .map(|[s, e]: [u64; 2]| s..=(s + e - 1))
         .step_by(2)
         .collect()
 }

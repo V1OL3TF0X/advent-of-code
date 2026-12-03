@@ -1,4 +1,3 @@
-#![feature(iter_map_windows)]
 pub(crate) mod plane;
 pub mod task_fns;
 pub(crate) mod trie;
