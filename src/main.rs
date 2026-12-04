@@ -38,7 +38,7 @@ fn main() {
             );
         }
     }
-    let (get_file, input_type): (fn(usize, &str) -> String, SolveMode) = if args.sample {
+    let (get_file, input_type): (fn(usize, &str, Task) -> String, SolveMode) = if args.sample {
         println!("Running with sample solution...");
         (get_sample_input, SolveMode::Sample)
     } else {
@@ -56,12 +56,9 @@ fn main() {
     (1..=solved_task_number)
         .skip(day_from - 1)
         .take(day_to - day_from + 1)
-        .for_each(|day| {
-            let file = get_file(args.year, &format!("day_{day}"));
-            match get_task_fns(&day) {
-                Ok(task_fn) => task_fn.run(&file, args.mode, day, input_type),
-                Err(err) => println!("{err}"),
-            }
+        .for_each(|day| match get_task_fns(&day) {
+            Ok(task_fn) => task_fn.run(get_file, args.mode, day, args.year, input_type),
+            Err(err) => println!("{err}"),
         });
 }
 

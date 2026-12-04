@@ -3,14 +3,26 @@ use clap::ValueEnum;
 pub trait TaskFns {
     fn task_1(&self, file: &str, mode: SolveMode) -> String;
     fn task_2(&self, file: &str, mode: SolveMode) -> String;
-    fn run(&self, file: &str, mode: Task, day: usize, solve: SolveMode) {
+    fn run(
+        &self,
+        get_file: fn(usize, &str, Task) -> String,
+        mode: Task,
+        day: usize,
+        year: usize,
+        solve: SolveMode,
+    ) {
         println!("Day {day}:");
+        let day_str = format!("day_{day}");
         let run_t_1 = || {
-            let (dur, res) = crate::utils::measure_elapsed(|| self.task_1(file, solve));
+            let (dur, res) = crate::utils::measure_elapsed(|| {
+                self.task_1(&get_file(year, &day_str, Task::First), solve)
+            });
             println!("    task 1: {res} ({dur:.2?})",);
         };
         let run_t_2 = || {
-            let (dur, res) = crate::utils::measure_elapsed(|| self.task_2(file, solve));
+            let (dur, res) = crate::utils::measure_elapsed(|| {
+                self.task_2(&get_file(year, &day_str, Task::Second), solve)
+            });
             println!("    task 2: {res} ({dur:.2?})",);
         };
         match mode {
