@@ -6,19 +6,19 @@ mod day_1;
 // mod day_12;
 mod day_2;
 mod day_3;
-// mod day_4;
+mod day_4;
 // mod day_5;
 // mod day_6;
 // mod day_7;
 // mod day_8;
 // mod day_9;
-pub const MAX_DAY: usize = 3;
+pub const MAX_DAY: usize = 4;
 pub fn get_solution_by_day(day: &usize) -> Result<&dyn TaskFns, String> {
     match day {
         1 => Ok(&day_1::Solution),
         2 => Ok(&day_2::Solution),
         3 => Ok(&day_3::Solution),
-        // 4 => Ok(&day_4::Solution),
+        4 => Ok(&day_4::Solution),
         // 5 => Ok(&day_5::Solution),
         // 6 => Ok(&day_6::Solution),
         // 7 => Ok(&day_7::Solution),
