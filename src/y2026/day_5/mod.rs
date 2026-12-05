@@ -1,8 +1,9 @@
 pub struct Solution;
-use std::{collections::HashMap, str::FromStr};
+use std::str::FromStr;
 
 use itertools::Itertools;
 use queues::{queue, IsQueue, Queue};
+use tap::prelude::*;
 
 use crate::task_fns::SolveMode;
 
@@ -41,8 +42,8 @@ fn solve(file: &str, limit: usize) -> usize {
     encountered
         .into_iter()
         .enumerate()
-        .filter(|(_, v)| *v)
-        .map(|(i, _)| i)
+        .filter(|d| d.1)
+        .map(|d| d.0)
         .sum()
 }
 
@@ -103,38 +104,19 @@ impl FromStr for Button {
         if !(s.starts_with('[') && s.ends_with(']')) {
             return Err("button has to be of shape [XXX]");
         }
-        match s {
-            "[oct]" => return Ok(Self::ToOctal),
-            "[bksp]" => return Ok(Self::Backspace),
-            _ => {}
-        }
-        let chars = s.as_bytes();
-        if chars.len() == 6 && chars[2] == b'-' && chars[3] == b'>' {
-            if !chars[1].is_ascii_digit() || !chars[4].is_ascii_digit() {
-                return Err("Replace button should have digits at positions of X: [X->X]");
+        let chars = &s.as_bytes()[1..s.len() - 1];
+        match chars {
+            b"oct" => Self::ToOctal.pipe(Ok),
+            b"bksp" => Self::Backspace.pipe(Ok),
+            [a @ b'0'..=b'9'] => Self::Append((a - b'0') as usize).pipe(Ok),
+            [b'*', a @ b'0'..=b'9'] => Self::Mult((a - b'0') as usize).pipe(Ok),
+            [b'/', a @ b'0'..=b'9'] => Self::Divide((a - b'0') as usize).pipe(Ok),
+            [a @ b'0'..=b'9', b'-', b'>', b @ b'0'..=b'9'] => Self::Replace {
+                from: (a - b'0') as usize,
+                to: (b - b'0') as usize,
             }
-            return Ok(Self::Replace {
-                from: (chars[1] - b'0') as usize,
-                to: (chars[4] - b'0') as usize,
-            });
-        }
-        if chars.len() == 3 {
-            if !chars[1].is_ascii_digit() {
-                return Err("Append should have a digits at the position of X: [X]");
-            }
-            return Ok(Self::Append((chars[1] - b'0') as usize));
-        }
-        if chars.len() != 4 {
-            return Err("Invalid input sequence");
-        }
-        if !chars[2].is_ascii_digit() {
-            return Err("Operation should have a digit at the position of X: [OX]");
-        }
-        let n = (chars[2] - b'0') as usize;
-        match chars[1] {
-            b'*' => Ok(Self::Mult(n)),
-            b'/' => Ok(Self::Divide(n)),
-            _ => Err("Only * or / are allowed as operations"),
+            .pipe(Ok),
+            _ => Err("Invalid input sequence"),
         }
     }
 }

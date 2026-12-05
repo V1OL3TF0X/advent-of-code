@@ -14,15 +14,13 @@ pub trait TaskFns {
         println!("Day {day}:");
         let day_str = format!("day_{day}");
         let run_t_1 = || {
-            let (dur, res) = crate::utils::measure_elapsed(|| {
-                self.task_1(&get_file(year, &day_str, Task::First), solve)
-            });
+            let file = get_file(year, &day_str, Task::First);
+            let (dur, res) = crate::utils::measure_elapsed(|| self.task_1(&file, solve));
             println!("    task 1: {res} ({dur:.2?})",);
         };
         let run_t_2 = || {
-            let (dur, res) = crate::utils::measure_elapsed(|| {
-                self.task_2(&get_file(year, &day_str, Task::Second), solve)
-            });
+            let file = get_file(year, &day_str, Task::Second);
+            let (dur, res) = crate::utils::measure_elapsed(|| self.task_2(&file, solve));
             println!("    task 2: {res} ({dur:.2?})",);
         };
         match mode {
