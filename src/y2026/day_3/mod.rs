@@ -37,28 +37,16 @@ impl crate::task_fns::TaskFns for Solution {
             let grid_y = grid.len();
             let grid_x = grid[0].len();
 
-            grid.iter()
-                .take(grid_y - 1)
-                .enumerate()
-                .flat_map(|(y, row)| {
-                    row.iter()
-                        .enumerate()
-                        .take(grid_x - 1)
-                        .filter(|(_, c)| **c)
-                        .flat_map(move |(x, _)| {
-                            (0..(grid_y - y).min(x + 1)).flat_map(move |dy| {
-                                (1..(grid_x - x))
-                                    .filter(move |dx| {
-                                        !(*dx == 0 && dy == 0) && *dx + dy + y < grid_y
-                                    })
-                                    .map(move |dx| (x, y, dx, dy))
-                            })
-                        })
+            (0..grid_x)
+                .cartesian_product(0..grid_y)
+                .filter(|&(x, y)| grid[y][x])
+                .flat_map(|(x, y)| {
+                    (0..(grid_y - y).min(x + 1)).flat_map(move |dy| {
+                        (1..(grid_x - x).min(grid_y - y - dy)).map(move |dx| (x, y, dx, dy))
+                    })
                 })
-                .filter(|&(start_x, start_y, dx, dy)| {
-                    grid[start_y + dy][start_x + dx]
-                        && grid[start_y + dx][start_x - dy]
-                        && grid[start_y + dx + dy][start_x - dy + dx]
+                .filter(|&(x, y, dx, dy)| {
+                    grid[y + dy][x + dx] && grid[y + dx][x - dy] && grid[y + dx + dy][x - dy + dx]
                 })
                 .count()
         })
