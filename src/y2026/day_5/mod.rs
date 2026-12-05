@@ -22,33 +22,28 @@ fn solve(file: &str, limit: usize) -> usize {
         .map(Button::from_str)
         .try_collect()
         .unwrap();
-    let mut encountered = HashMap::new();
-    encountered.insert(0, 0);
+    let mut encountered = vec![false; 10_000];
+    encountered[0] = true;
     let mut q = queue![(0, 0)];
     while let Ok((last, depth)) = q.remove() {
         for b in &possibilities {
             let new = b.exec(last);
-            if new > 9999
-                || encountered.get(&new).is_some_and(|&tries| tries <= depth)
-                || new == last
-            {
+            if new > 9999 || encountered[new] {
                 continue;
             }
-            encountered
-                .entry(new)
-                .and_modify(|tries| {
-                    if depth < *tries {
-                        *tries = depth;
-                    }
-                })
-                .or_insert(depth);
+            encountered[new] = true;
             if depth == limit - 1 {
                 continue;
             }
             let _ = q.add((new, depth + 1));
         }
     }
-    encountered.into_keys().sum()
+    encountered
+        .into_iter()
+        .enumerate()
+        .filter(|(_, v)| *v)
+        .map(|(i, _)| i)
+        .sum()
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -56,23 +51,46 @@ enum Button {
     Append(usize),
     Mult(usize),
     Divide(usize),
-    Replace { from: char, to: char },
+    Replace { from: usize, to: usize },
     ToOctal,
     Backspace,
 }
 
 impl Button {
-    fn exec(&self, acc: usize) -> usize {
+    fn exec(&self, mut acc: usize) -> usize {
         match self {
             Button::Append(n) => acc * 10 + n,
             Button::Mult(n) => acc * n,
             Button::Divide(n) => acc / n,
-            Button::Replace { from, to } => acc
-                .to_string()
-                .replace(*from, to.encode_utf8(&mut [0; 4]))
-                .parse()
-                .unwrap(),
-            Button::ToOctal => format!("{acc:o}").parse().unwrap(),
+            &Button::Replace { from, to } => {
+                if acc == 0 {
+                    if from == 0 {
+                        to
+                    } else {
+                        acc
+                    }
+                } else {
+                    let mut result = 0;
+                    let mut multiplier = 1;
+                    while acc > 0 {
+                        let d = acc % 10;
+                        result += (if d == from { to } else { d }) * multiplier;
+                        acc /= 10;
+                        multiplier *= 10;
+                    }
+                    result
+                }
+            }
+            Button::ToOctal => {
+                let mut result = 0;
+                let mut multiplier = 1;
+                while acc > 0 {
+                    result += (acc % 8) * multiplier;
+                    acc /= 8;
+                    multiplier *= 10;
+                }
+                result
+            }
             Button::Backspace => acc / 10,
         }
     }
@@ -96,8 +114,8 @@ impl FromStr for Button {
                 return Err("Replace button should have digits at positions of X: [X->X]");
             }
             return Ok(Self::Replace {
-                from: char::from(chars[1]),
-                to: char::from(chars[4]),
+                from: (chars[1] - b'0') as usize,
+                to: (chars[4] - b'0') as usize,
             });
         }
         if chars.len() == 3 {
