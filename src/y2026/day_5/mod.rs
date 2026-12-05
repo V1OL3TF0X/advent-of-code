@@ -2,6 +2,7 @@ pub struct Solution;
 use std::{collections::HashMap, str::FromStr};
 
 use itertools::Itertools;
+use queues::{queue, IsQueue, Queue};
 
 use crate::task_fns::SolveMode;
 
@@ -23,35 +24,31 @@ fn solve(file: &str, limit: usize) -> usize {
         .unwrap();
     let mut encountered = HashMap::new();
     encountered.insert(0, 0);
-    seek(&mut encountered, 0, &possibilities, 0, limit);
-    encountered.into_keys().sum()
-}
-
-fn seek(
-    encountered: &mut HashMap<usize, usize>,
-    last: usize,
-    possibilities: &[Button],
-    depth: usize,
-    limit: usize,
-) {
-    for b in possibilities {
-        let new = b.exec(last);
-        if new > 9999 || encountered.get(&new).is_some_and(|&tries| tries <= depth) || new == last {
-            continue;
+    let mut q = queue![(0, 0)];
+    while let Ok((last, depth)) = q.remove() {
+        for b in &possibilities {
+            let new = b.exec(last);
+            if new > 9999
+                || encountered.get(&new).is_some_and(|&tries| tries <= depth)
+                || new == last
+            {
+                continue;
+            }
+            encountered
+                .entry(new)
+                .and_modify(|tries| {
+                    if depth < *tries {
+                        *tries = depth;
+                    }
+                })
+                .or_insert(depth);
+            if depth == limit - 1 {
+                continue;
+            }
+            let _ = q.add((new, depth + 1));
         }
-        encountered
-            .entry(new)
-            .and_modify(|tries| {
-                if depth < *tries {
-                    *tries = depth;
-                }
-            })
-            .or_insert(depth);
-        if depth == limit - 1 {
-            continue;
-        }
-        seek(encountered, new, possibilities, depth + 1, limit);
     }
+    encountered.into_keys().sum()
 }
 
 #[derive(Clone, Copy, Debug)]
