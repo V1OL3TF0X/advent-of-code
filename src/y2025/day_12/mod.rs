@@ -55,6 +55,7 @@ impl crate::task_fns::TaskFns for Solution {
 }
 
 struct Present<'a> {
+    #[allow(unused)]
     shape: Vec<&'a str>,
     size: usize,
 }
